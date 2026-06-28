@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>お母さんへ</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Noto+Serif+JP:wght@200;300;400&family=Noto+Sans+JP:wght@200;300&display=swap');
+
+  :root {
+    --white: #ffffff;
+    --offwhite: #f5f2ee;
+    --light: #e8e4de;
+    --stone: #9a9490;
+    --dark: #2a2520;
+    --accent: #8a9e8a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark);
+    font-family: 'Noto Serif JP', serif;
+    color: var(--white);
+    overflow-x: hidden;
+  }
+
+  /* ─── GIFT BOX 3D ─── */
+  #gift-scene {
+    position: fixed;
+    inset: 0;
+    background: #1a1612;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    transition: opacity 1s ease, visibility 1s;
+  }
+
+  #gift-scene.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .gift-hint {
+    color: rgba(255,255,255,0.4);
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    margin-bottom: 3.5rem;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 200;
+    animation: breathe 2.5s ease-in-out infinite;
+  }
+
+  @keyframes breathe {
+    0%,100% { opacity: 0.25; }
+    50% { opacity: 0.7; }
+  }
+
+  /* ── 3D scene container ── */
+  .gift-scene-3d {
+    perspective: 700px;
+    perspective-origin: 50% 20%;
+    cursor: pointer;
+    position: relative;
+    width: 240px;
+    height: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .gift-3d {
+    position: relative;
+    width: 160px;
+    height: 160px;
+    transform-style: preserve-3d;
+    transform: rotateX(26deg) rotateY(-36deg);
+    transition: transform 0.4s ease;
+    filter: drop-shadow(0 30px 40px rgba(0,0,0,0.6));
+  }
+
+  .gift-scene-3d:active .gift-3d {
+    transform: rotateX(26deg) rotateY(-36deg) scale(0.95);
+  }
+
+  /* ── FACES ── */
+  .box-base { position: absolute; width: 160px; height: 160px; transform-style: preserve-3d; }
+
+  .face { position: absolute; backface-visibility: hidden; }
+
+  .face-front {
+    width: 160px; height: 100px;
+    background: #f2ede7;
+    transform: translateZ(80px) translateY(30px);
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.03);
+  }
+  .face-front::before {
+    content: ''; position: absolute;
+    left: 50%; top: 0; bottom: 0;
+    transform: translateX(-50%);
+    width: 13px; background: #161412;
+  }
+
+  .face-back {
+    width: 160px; height: 100px;
+    background: #d8d4ce;
+    transform: rotateY(180deg) translateZ(80px) translateY(30px);
+  }
+  .face-back::before {
+    content: ''; position: absolute;
+    left: 50%; top: 0; bottom: 0;
+    transform: translateX(-50%);
+    width: 13px; background: #161412;
+  }
+
+  .face-right {
+    width: 160px; height: 100px;
+    background: #e6e2dc;
+    transform: rotateY(90deg) translateZ(80px) translateY(30px);
+  }
+  .face-right::before {
+    content: ''; position: absolute;
+    left: 50%; top: 0; bottom: 0;
+    transform: translateX(-50%);
+    width: 13px; background: #161412;
+  }
+
+  .face-left {
+    width: 160px; height: 100px;
+    background: #dedad4;
+    transform: rotateY(-90deg) translateZ(80px) translateY(30px);
+  }
+  .face-left::before {
+    content: ''; position: absolute;
+    left: 50%; top: 0; bottom: 0;
+    transform: translateX(-50%);
+    width: 13px; background: #161412;
+  }
+
+  .face-bottom {
+    width: 160px; height: 160px;
+    background: #ccc8c2;
+    transform: rotateX(-90deg) translateZ(70px);
+  }
+
+  /* Horizontal ribbon on body faces */
+  .face-front::after, .face-right::after {
+    content: ''; position: absolute;
+    left: 0; right: 0;
+    top: 50%; transform: translateY(-50%);
+    height: 13px; background: #161412;
+  }
+
+  /* ── LID GROUP ── */
+  .lid-group {
+    position: absolute;
+    width: 160px;
+    height: 160px;
+    transform-style: preserve-3d;
+    transform-origin: center bottom;
+    transform: translateY(-70px);
+    transition: transform 1.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .gift-3d.opened .lid-group {
+    transform: translateY(-70px) rotateX(-118deg);
+  }
+
+  .lid-top {
+    position: absolute;
+    width: 168px; height: 168px;
+    background: #f5f1eb;
+    transform: rotateX(90deg) translateZ(21px) translate(-4px, -4px);
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.04);
+  }
+  .lid-top::before {
+    content: ''; position: absolute;
+    left: 50%; top: 0; bottom: 0;
+    transform: translateX(-50%);
+    width: 13px; background: #161412;
+  }
+  .lid-top::after {
+    content: ''; position: absolute;
+    top: 50%; left: 0; right: 0;
+    transform: translateY(-50%);
+    height: 13px; background: #161412;
+  }
+
+  .lid-front {
+    position: absolute;
+    width: 160px; height: 22px;
+    background: #eceae4;
+    transform: translateZ(80px) translateY(-4px);
+  }
+  .lid-front::before {
+    content: ''; position: absolute;
+    left: 50%; top: 0; bottom: 0;
+    transform: translateX(-50%);
+    width: 13px; background: #161412;
+  }
+
+  .lid-right {
+    position: absolute;
+    width: 160px; height: 22px;
+    background: #e4e0da;
+    transform: rotateY(90deg) translateZ(80px) translateY(-4px);
+  }
+  .lid-right::before {
+    content: ''; position: absolute;
+    left: 50%; top: 0; bottom: 0;
+    transform: translateX(-50%);
+    width: 13px; background: #161412;
+  }
+
+  .lid-back {
+    position: absolute;
+    width: 160px; height: 22px;
+    background: #d8d4ce;
+    transform: rotateY(180deg) translateZ(80px) translateY(-4px);
+  }
+
+  .lid-left {
+    position: absolute;
+    width: 160px; height: 22px;
+    background: #dedad4;
+    transform: rotateY(-90deg) translateZ(80px) translateY(-4px);
+  }
+
+  /* ── BOW ── */
+  .bow-3d {
+    position: absolute;
+    top: -28px; left: 50%;
+    transform: translateX(-50%) rotateX(-90deg) translateZ(-84px);
+    width: 88px; height: 54px;
+    transform-style: preserve-3d;
+    transition: opacity 0.3s ease 0.15s, transform 0.5s ease 0.1s;
+  }
+
+  .gift-3d.opened .bow-3d {
+    opacity: 0;
+  }
+
+  .bow-left-loop {
+    position: absolute;
+    top: 5px; left: 5px;
+    width: 32px; height: 28px;
+    background: #161412;
+    border-radius: 50% 10px 50% 50%;
+    transform: rotate(-38deg);
+    transform-origin: right bottom;
+    box-shadow: inset 1px 1px 5px rgba(255,255,255,0.1);
+  }
+
+  .bow-right-loop {
+    position: absolute;
+    top: 5px; right: 5px;
+    width: 32px; height: 28px;
+    background: #161412;
+    border-radius: 10px 50% 50% 50%;
+    transform: rotate(38deg);
+    transform-origin: left bottom;
+    box-shadow: inset -1px 1px 5px rgba(255,255,255,0.1);
+  }
+
+  .bow-knot {
+    position: absolute;
+    top: 20px; left: 50%;
+    transform: translateX(-50%);
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: #0e0c0a;
+    z-index: 2;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.5);
+  }
+
+  .bow-tail-l {
+    position: absolute;
+    bottom: 0; left: 36px;
+    width: 8px; height: 18px;
+    background: #161412;
+    transform: rotate(-10deg);
+    transform-origin: top center;
+    border-radius: 0 0 4px 4px;
+  }
+
+  .bow-tail-r {
+    position: absolute;
+    bottom: 0; right: 36px;
+    width: 8px; height: 18px;
+    background: #161412;
+    transform: rotate(10deg);
+    transform-origin: top center;
+    border-radius: 0 0 4px 4px;
+  }
+
+  /* ── INNER GLOW ── */
+  .box-glow {
+    position: absolute;
+    width: 100px; height: 100px;
+    top: 10px; left: 30px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,248,230,0.95) 0%, rgba(255,235,180,0.5) 40%, transparent 70%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.7s ease 0.6s;
+    transform: translateZ(10px);
+    transform-style: preserve-3d;
+  }
+
+  .gift-3d.opened .box-glow { opacity: 1; }
+
+  /* ── SPARKLES ── */
+  .sparkles { position: absolute; inset: -70px; pointer-events: none; }
+
+  .sparkle {
+    position: absolute;
+    top: 50%; left: 50%;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.9);
+    opacity: 0;
+  }
+
+  .gift-3d.opened .sparkle { animation: spark 1s ease-out forwards; }
+
+  @keyframes spark {
+    0% { opacity: 1; transform: translate(0,0) scale(1.2); }
+    100% { opacity: 0; transform: var(--fly) scale(0); }
+  }
+
+  .sparkle:nth-child(1)  { width:5px;height:5px; --fly:translate(-80px,-100px); animation-delay:0.55s; }
+  .sparkle:nth-child(2)  { width:4px;height:4px; --fly:translate(80px,-100px);  animation-delay:0.6s; }
+  .sparkle:nth-child(3)  { width:6px;height:6px; --fly:translate(-110px,-40px); animation-delay:0.65s; }
+  .sparkle:nth-child(4)  { width:4px;height:4px; --fly:translate(110px,-40px);  animation-delay:0.55s; }
+  .sparkle:nth-child(5)  { width:5px;height:5px; --fly:translate(-60px,-120px); animation-delay:0.7s; }
+  .sparkle:nth-child(6)  { width:3px;height:3px; --fly:translate(60px,-120px);  animation-delay:0.62s; }
+  .sparkle:nth-child(7)  { width:4px;height:4px; --fly:translate(-90px,50px);   animation-delay:0.75s; }
+  .sparkle:nth-child(8)  { width:5px;height:5px; --fly:translate(90px,50px);    animation-delay:0.65s; }
+  .sparkle:nth-child(9)  { width:3px;height:3px; --fly:translate(10px,-130px);  animation-delay:0.57s; }
+  .sparkle:nth-child(10) { width:4px;height:4px; --fly:translate(-40px,100px);  animation-delay:0.72s; }
+
+  /* ─── MAIN SITE ─── */
+  #main-site {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 1.2s ease, transform 1.2s ease;
+  }
+
+  #main-site.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative;
+    height: 100svh;
+    min-height: 600px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 3.5rem 1.5rem 4rem;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+  }
+
+  .slide.active { opacity: 1; }
+
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(20,18,15,0.85) 0%, rgba(20,18,15,0.35) 60%, rgba(20,18,15,0.1) 100%);
+    z-index: 1;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.15em;
+    margin-bottom: 1rem;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(1.5rem, 6vw, 5.5rem);
+    line-height: 1.2;
+    color: var(--white);
+    letter-spacing: -0.01em;
+    margin-bottom: 1.5rem;
+    white-space: nowrap;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: rgba(255,255,255,0.75);
+  }
+
+  .hero-sub {
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.55);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 200;
+    letter-spacing: 0.1em;
+    line-height: 2;
+  }
+
+  .scroll-line {
+    position: absolute;
+    bottom: 2rem;
+    right: 2rem;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    color: rgba(255,255,255,0.35);
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 200;
+    writing-mode: vertical-rl;
+  }
+
+  .scroll-line::after {
+    content: '';
+    display: block;
+    width: 1px;
+    height: 60px;
+    background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.35));
+  }
+
+  /* ─── TEXT SECTION ─── */
+  .text-section {
+    background: #1e1c18;
+    padding: 7rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .text-section::before {
+    content: '';
+    position: absolute;
+    right: -100px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 400px;
+    height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(138,158,138,0.06) 0%, transparent 70%);
+  }
+
+  .text-section-inner {
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .big-text {
+    font-size: clamp(1.3rem, 5vw, 1.7rem);
+    font-weight: 200;
+    line-height: 2;
+    color: rgba(255,255,255,0.85);
+    letter-spacing: 0.05em;
+    margin-bottom: 3rem;
+  }
+
+  .small-text {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.4);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 200;
+    line-height: 2.2;
+    letter-spacing: 0.08em;
+  }
+
+  /* ─── PHOTO STRIP ─── */
+  .photo-strip {
+    display: flex;
+    height: 240px;
+    overflow: hidden;
+  }
+
+  .photo-strip-item {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    background: #2a2e2a;
+  }
+
+  .photo-strip-item img.strip-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.55;
+    transition: transform 0.6s ease;
+  }
+
+  .photo-strip-item:hover img.strip-bg { transform: scale(1.05); }
+
+  .photo-placeholder {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255,255,255,0.9);
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    font-family: 'Noto Sans JP', sans-serif;
+    flex-direction: column;
+    gap: 0.5rem;
+    text-shadow: 0 1px 6px rgba(0,0,0,0.8);
+  }
+
+  .photo-placeholder span:first-child {
+    font-size: 1.8rem;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
+  }
+
+  /* ─── ITINERARY ─── */
+  .itinerary-section {
+    background: var(--offwhite);
+    color: var(--dark);
+    padding: 6rem 2rem;
+  }
+
+  .itinerary-inner { max-width: 600px; margin: 0 auto; }
+
+  .section-eyebrow {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 0.85rem;
+    color: var(--stone);
+    letter-spacing: 0.15em;
+    margin-bottom: 0.5rem;
+  }
+
+  .section-heading {
+    font-size: clamp(1.6rem, 6vw, 2.2rem);
+    font-weight: 200;
+    color: var(--dark);
+    letter-spacing: 0.05em;
+    line-height: 1.4;
+    margin-bottom: 3.5rem;
+  }
+
+  .day-label {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .day-num-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3.5rem;
+    font-weight: 300;
+    color: rgba(42,37,32,0.12);
+    line-height: 1;
+  }
+
+  .day-info-block { border-left: 1px solid rgba(42,37,32,0.15); padding-left: 1rem; }
+
+  .day-name {
+    font-size: 0.95rem;
+    font-weight: 300;
+    color: var(--dark);
+    letter-spacing: 0.05em;
+  }
+
+  .day-date-text {
+    font-size: 0.65rem;
+    color: var(--stone);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 200;
+    letter-spacing: 0.2em;
+    margin-top: 0.2rem;
+  }
+
+  .timeline { list-style: none; padding-left: 1rem; margin-bottom: 4rem; }
+
+  .tl-item {
+    position: relative;
+    padding: 0 0 2.5rem 2rem;
+    border-left: 1px solid rgba(42,37,32,0.12);
+  }
+
+  .tl-item:last-child { border-left-color: transparent; }
+
+  .tl-item::before {
+    content: '';
+    position: absolute;
+    left: -3px;
+    top: 6px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .tl-time {
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    color: var(--accent);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 200;
+    margin-bottom: 0.3rem;
+  }
+
+  .tl-title {
+    font-size: 0.9rem;
+    color: var(--dark);
+    font-weight: 300;
+    margin-bottom: 0.35rem;
+    letter-spacing: 0.04em;
+  }
+
+  .tl-desc {
+    font-size: 0.72rem;
+    color: rgba(42,37,32,0.5);
+    line-height: 1.9;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 200;
+  }
+
+  /* ─── HOTEL ─── */
+  .hotel-section {
+    background: #1e1c18;
+    padding: 6rem 2rem;
+  }
+
+  .hotel-inner { max-width: 600px; margin: 0 auto; }
+
+  .hotel-photo-wrap {
+    width: 100%;
+    height: 280px;
+    overflow: hidden;
+    margin-bottom: 2rem;
+    border-radius: 2px;
+    background: #2a3028;
+  }
+
+  .hotel-photo-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.85;
+  }
+
+  .hotel-photo-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255,255,255,0.2);
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    font-family: 'Noto Sans JP', sans-serif;
+    gap: 0.6rem;
+    background: linear-gradient(135deg, #2a3528 0%, #1a2418 100%);
+  }
+
+  .hotel-photo-placeholder span:first-child { font-size: 2rem; opacity: 0.3; }
+
+  .hotel-name-en {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem;
+    font-weight: 300;
+    color: var(--white);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.3rem;
+  }
+
+  .hotel-location {
+    font-size: 0.65rem;
+    color: var(--accent);
+    letter-spacing: 0.3em;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 200;
+    margin-bottom: 1.8rem;
+  }
+
+  .hotel-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .tag {
+    font-size: 0.62rem;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid rgba(138,158,138,0.4);
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 200;
+    border-radius: 20px;
+  }
+
+  .hotel-desc {
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.45);
+    line-height: 2.2;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 200;
+  }
+
+  .hotel-link {
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.3);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 200;
+    margin-top: 1rem;
+  }
+
+  .hotel-link a {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(138,158,138,0.3);
+    padding-bottom: 1px;
+  }
+
+  .tag { cursor: pointer; transition: background 0.2s, color 0.2s; }
+  .tag:active { background: rgba(138,158,138,0.2); }
+
+  .popup-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 300;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s, visibility 0.3s;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  .popup-overlay.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .popup {
+    position: fixed;
+    bottom: -100%;
+    left: 0; right: 0;
+    background: #2a2820;
+    border-radius: 20px 20px 0 0;
+    padding: 2.5rem 2rem 3rem;
+    z-index: 301;
+    transition: bottom 0.4s cubic-bezier(0.34, 1.2, 0.64, 1);
+    border-top: 1px solid rgba(255,255,255,0.08);
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+
+  .popup.active { bottom: 0; }
+
+  .popup-close {
+    position: absolute;
+    top: 1.2rem; right: 1.5rem;
+    background: rgba(255,255,255,0.08);
+    border: none;
+    color: rgba(255,255,255,0.5);
+    font-size: 1.1rem;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    line-height: 1;
+  }
+
+  .popup-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+  }
+
+  .popup-title {
+    font-size: 1.1rem;
+    color: var(--white);
+    font-weight: 300;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.8rem;
+  }
+
+  .popup-body {
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.5);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 200;
+    line-height: 2;
+  }
+
+  /* ─── SPOTS ─── */
+  .spots-section {
+    background: var(--offwhite);
+    padding: 6rem 2rem;
+    color: var(--dark);
+  }
+
+  .spots-inner { max-width: 600px; margin: 0 auto; }
+
+  .spot-list { margin-top: 3rem; display: flex; flex-direction: column; gap: 0; }
+
+  .spot-item {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    border-top: 1px solid rgba(42,37,32,0.1);
+    padding: 1.8rem 0;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .spot-item:last-child { border-bottom: 1px solid rgba(42,37,32,0.1); }
+
+  .spot-img {
+    width: 100px;
+    height: 80px;
+    background: #c8d0c0;
+    overflow: hidden;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .spot-img img { width: 100%; height: 100%; object-fit: cover; }
+
+  .spot-img-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    background: linear-gradient(135deg, #d0d8c8, #b8c4b0);
+    opacity: 0.7;
+  }
+
+  .spot-tag-text {
+    font-size: 0.58rem;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 200;
+    margin-bottom: 0.4rem;
+  }
+
+  .spot-name-text {
+    font-size: 0.95rem;
+    color: var(--dark);
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.4rem;
+  }
+
+  .spot-desc-text {
+    font-size: 0.7rem;
+    color: rgba(42,37,32,0.5);
+    line-height: 1.9;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 200;
+  }
+
+  /* ─── CLOSING ─── */
+  .closing-section {
+    background: #14120f;
+    padding: 8rem 2rem;
+    text-align: center;
+  }
+
+  .closing-line {
+    width: 1px;
+    height: 60px;
+    background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.2), transparent);
+    margin: 0 auto 3rem;
+  }
+
+  .closing-message {
+    font-size: clamp(1rem, 4vw, 1.2rem);
+    font-weight: 200;
+    color: rgba(255,255,255,0.7);
+    line-height: 2.5;
+    letter-spacing: 0.08em;
+    max-width: 340px;
+    margin: 0 auto 3rem;
+  }
+
+  .closing-from {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.25);
+    letter-spacing: 0.2em;
+  }
+
+  /* ─── HERO ENTRANCE ─── */
+  .hero-eyebrow {
+    animation: hero-rise 1s ease 0.3s both;
+  }
+
+  .hero-title {
+    animation: hero-rise 1.1s ease 0.6s both;
+  }
+
+  .hero-sub {
+    animation: hero-rise 1s ease 1s both;
+  }
+
+  .scroll-line {
+    animation: hero-rise 1s ease 1.3s both;
+  }
+
+  @keyframes hero-rise {
+    0% { opacity: 0; transform: translateY(30px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── FADE IN ─── */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+
+
+<!-- MAIN SITE -->
+<div id="main-site">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg">
+      <div class="slide active" style="background-image:url('entrance.jpg')"></div>
+      <div class="slide" style="background-image:url('room2.png')"></div>
+      <div class="slide" style="background-image:url('bar.png')"></div>
+      <div class="slide" style="background-image:url('food2.png')"></div>
+      <div class="slide" style="background-image:url('onsen2.png')"></div>
+    </div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">A Birthday Gift for You</p>
+      <h1 class="hero-title">
+        ゆっくり、<em>休んでほしい。</em>
+      </h1>
+      <p class="hero-sub">
+        西伊豆・戸田への旅、贈ります。<br>
+        9月26日（金）〜 27日（土）
+      </p>
+    </div>
+    <div class="scroll-line">SCROLL</div>
+  </section>
+
+  <!-- TEXT -->
+  <section class="text-section">
+    <div class="text-section-inner">
+      <p class="big-text fade-in">
+        いつも休まず働いてくれている<br>
+        お母さんへ。
+      </p>
+      <p class="small-text fade-in">
+        仕事のことは、今日だけ忘れていい。<br>
+        温泉に入って、おいしいものを食べて、<br>
+        好きなお酒を飲んで。<br>
+        それだけで、十分。
+      </p>
+    </div>
+  </section>
+
+  <!-- PHOTO STRIP -->
+  <div class="photo-strip">
+    <div class="photo-strip-item" onclick="document.getElementById('hotel-section').scrollIntoView({behavior:'smooth'})" style="cursor:pointer;">
+      <img class="strip-bg" src="nishiizu-strip.jpg" alt="西伊豆">
+      <div class="photo-placeholder"><span>🌊</span><span>NISHI-IZU</span></div>
+    </div>
+    <div class="photo-strip-item" onclick="document.getElementById('hotel-section').scrollIntoView({behavior:'smooth'})" style="cursor:pointer;">
+      <img class="strip-bg" src="onsen-strip2.jpg" alt="温泉">
+      <div class="photo-placeholder"><span>♨️</span><span>ONSEN</span></div>
+    </div>
+    <div class="photo-strip-item" onclick="document.getElementById('hotel-section').scrollIntoView({behavior:'smooth'})" style="cursor:pointer;">
+      <img class="strip-bg" src="sake.png" alt="AWAバー">
+      <div class="photo-placeholder"><span>🍶</span><span>SAKE</span></div>
+    </div>
+  </div>
+
+  <!-- DAY 1 -->
+  <section class="itinerary-section">
+    <div class="itinerary-inner">
+      <p class="section-eyebrow fade-in">Itinerary</p>
+      <h2 class="section-heading fade-in">旅のしおり</h2>
+
+      <div class="day-label fade-in">
+        <div class="day-num-text">01</div>
+        <div class="day-info-block">
+          <div class="day-name">出発、そして西伊豆へ</div>
+          <div class="day-date-text">DAY ONE — 横浜 → 西伊豆・戸田</div>
+        </div>
+      </div>
+      <ul class="timeline fade-in">
+        <li class="tl-item">
+          <div class="tl-time">午前 — 出発</div>
+          <div class="tl-title">横浜・泉区 出発</div>
+          <div class="tl-desc">横浜から車で出発。</div>
+        </li>
+
+        <li class="tl-item">
+          <div class="tl-time">午後 — 到着</div>
+          <div class="tl-title">AWA NISHI-IZU チェックイン</div>
+          <div class="tl-desc">静岡の地酒・有機茶・発酵料理をテーマにした宿。到着後はそのままのんびり。</div>
+        </li>
+        <li class="tl-item">
+          <div class="tl-time">夕方〜夜</div>
+          <div class="tl-title">温泉 & AWAバー</div>
+          <div class="tl-desc">戸田温泉の露天風呂でゆっくり。夜は地酒・クラフトビール飲み放題のバーへ。</div>
+        </li>
+        <li class="tl-item">
+          <div class="tl-time">夜</div>
+          <div class="tl-title">発酵フルコースディナー</div>
+          <div class="tl-desc">戸田漁港の新鮮な魚介・地元野菜のコース。全てオールインクルーシブ。</div>
+        </li>
+      </ul>
+
+      <div class="day-label fade-in">
+        <div class="day-num-text">02</div>
+        <div class="day-info-block">
+          <div class="day-name">ゆっくり、帰ろう</div>
+          <div class="day-date-text">DAY TWO — 西伊豆 → 帰路</div>
+        </div>
+      </div>
+      <ul class="timeline fade-in">
+        <li class="tl-item">
+          <div class="tl-time">午前</div>
+          <div class="tl-title">朝食・チェックアウト</div>
+          <div class="tl-desc">ゆっくり朝食を食べてから出発。急がなくていい。</div>
+        </li>
+        <li class="tl-item">
+          <div class="tl-time">昼頃</div>
+          <div class="tl-title">立ち寄りランチ</div>
+          <div class="tl-desc">帰り道のおたのしみ。下に紹介するスポットへ。</div>
+        </li>
+        <li class="tl-item">
+          <div class="tl-time">午後</div>
+          <div class="tl-title">帰路</div>
+          <div class="tl-desc">景色を楽しみながら横浜へ。</div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- HOTEL -->
+  <section class="hotel-section" id="hotel-section">
+    <div class="hotel-inner">
+      <div class="hotel-photo-wrap fade-in">
+        <img src="awa-hotel.avif" alt="AWA Nishi-Izu">
+      </div>
+      <h3 class="hotel-name-en fade-in">AWA Nishi-Izu</h3>
+      <p class="hotel-location fade-in">西伊豆・戸田温泉</p>
+      <div class="hotel-tags fade-in">
+        <span class="tag" onclick="showPopup('sake')">お酒 飲み放題</span>
+        <span class="tag" onclick="showPopup('onsen')">温泉 露天風呂</span>
+        <span class="tag" onclick="showPopup('food')">発酵料理フルコース</span>
+        <span class="tag" onclick="showPopup('room')">おこもりプラン</span>
+      </div>
+
+      <!-- POPUPS moved to body -->
+      <p class="hotel-desc fade-in">
+        「最高の一杯を愉しむ」をコンセプトにした宿。静岡の地酒・クラフトビール・有機茶が滞在中飲み放題。戸田漁港直送の魚介と農家直送の野菜を使った発酵フルコースで夕食を。
+      </p>
+      <p class="hotel-link fade-in">
+        公式サイト: <a href="https://www.awa-nishiizu.com" target="_blank">https://www.awa-nishiizu.com</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- SPOTS -->
+  <section class="spots-section">
+    <div class="spots-inner">
+      <p class="section-eyebrow fade-in">2日目の立ち寄りスポット</p>
+      <h2 class="section-heading fade-in">帰り道の、おたのしみ。</h2>
+      <div class="spot-list">
+
+        <div class="spot-item fade-in">
+          <div class="spot-img">
+            <img src="tofuya.png" alt="東府や">
+          </div>
+          <div>
+            <div class="spot-tag-text">LUNCH CAFE — 修善寺</div>
+            <div class="spot-name-text">Bakery &amp; Table 東府や</div>
+            <div class="spot-desc-text">川沿いの足湯に浸かりながら、焼きたてのパンとコーヒーを。吉奈温泉の足湯が無料で使えるゆったりカフェ。</div>
+          </div>
+        </div>
+
+        <div class="spot-item fade-in">
+          <div class="spot-img">
+            <img src="komuroyama.jpg" alt="小室山リッジウォーク">
+          </div>
+          <div>
+            <div class="spot-tag-text">SIGHTSEEING — 伊豆高原</div>
+            <div class="spot-name-text">小室山リッジウォーク</div>
+            <div class="spot-desc-text">山頂から伊豆の海と空を一望できる絶景スポット。天気の良い日は大島まで見渡せる開放感抜群のウォーク。頂上には展望カフェもあり、景色を眺めながらゆっくりひと息つける。</div>
+          </div>
+        </div>
+
+        <div class="spot-item fade-in">
+          <div class="spot-img">
+            <img src="coeda.webp" alt="COEDA HOUSE">
+          </div>
+          <div>
+            <div class="spot-tag-text">CAFE — 熱海</div>
+            <div class="spot-name-text">COEDA HOUSE</div>
+            <div class="spot-desc-text">建築家・隈研吾設計のガラス張りカフェ。海抜150mから相模湾を一望。帰り道に熱海で一息。</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- CLOSING -->
+  <section class="closing-section">
+    <div class="closing-line"></div>
+    <p class="closing-message fade-in">
+      いつもありがとう。<br><br>
+      今日だけは、何もしなくていい。
+    </p>
+
+  </section>
+
+</div>
+
+<script>
+  function showPopup(id) {
+    document.getElementById('popup-overlay').classList.add('active');
+    document.getElementById('popup-' + id).classList.add('active');
+  }
+
+  function closePopup() {
+    document.getElementById('popup-overlay').classList.remove('active');
+    document.querySelectorAll('.popup').forEach(p => p.classList.remove('active'));
+  }
+
+  // Slideshow
+  const slides = document.querySelectorAll('.slide');
+  let current = 0;
+  setInterval(() => {
+    slides[current].classList.remove('active');
+    current = (current + 1) % slides.length;
+    slides[current].classList.add('active');
+  }, 4000);
+
+  const site = document.getElementById('main-site');
+  site.style.display = 'block';
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    site.classList.add('visible');
+    const els = document.querySelectorAll('.fade-in');
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          obs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    els.forEach(el => obs.observe(el));
+  }));
+</script>
+<!-- POPUPS -->
+<div class="popup-overlay" id="popup-overlay" onclick="closePopup()"></div>
+
+<div class="popup" id="popup-sake">
+  <button class="popup-close" onclick="closePopup()">×</button>
+  <div class="popup-icon">🍶</div>
+  <div class="popup-title">お酒 飲み放題</div>
+  <img src="sake-popup.jpg" alt="お酒" style="width:90%;border-radius:8px;margin-top:0.8rem;margin-bottom:0.8rem;object-fit:contain;max-height:300px;display:block;margin-left:auto;margin-right:auto;">
+  <div class="popup-body">AWAバーでは静岡の地酒・クラフトビール・日本酒・有機茶が滞在中いつでも楽しめます。食事・お酒・温泉、すべて料金込み。財布を気にせず、心ゆくまで。</div>
+</div>
+
+<div class="popup" id="popup-onsen">
+  <button class="popup-close" onclick="closePopup()">×</button>
+  <div class="popup-icon">♨️</div>
+  <div class="popup-title">温泉 露天風呂</div>
+  <img src="onsen-popup.png" alt="露天風呂" style="width:90%;border-radius:8px;margin-top:0.8rem;margin-bottom:0.8rem;object-fit:contain;max-height:300px;display:block;margin-left:auto;margin-right:auto;">
+  <div class="popup-body">戸田温泉の源泉かけ流し。内湯・露天風呂・貸切風呂が揃い、海を感じながらゆっくり浸かれます。</div>
+</div>
+
+<div class="popup" id="popup-food">
+  <button class="popup-close" onclick="closePopup()">×</button>
+  <div class="popup-icon">🍽️</div>
+  <div class="popup-title">発酵料理フルコース</div>
+  <img src="food-popup.png" alt="発酵料理" style="width:90%;border-radius:8px;margin-top:0.8rem;margin-bottom:0.8rem;object-fit:contain;max-height:300px;display:block;margin-left:auto;margin-right:auto;">
+  <div class="popup-body">農家直送の無農薬野菜、戸田漁港の新鮮な魚介、熟成肉。発酵をテーマにした地産地消のフルコースディナー。</div>
+</div>
+
+<div class="popup" id="popup-room">
+  <button class="popup-close" onclick="closePopup()">×</button>
+  <div class="popup-icon">🛏️</div>
+  <div class="popup-title">おこもりプラン</div>
+  <img src="room-popup.png" alt="客室" style="width:90%;border-radius:8px;margin-top:0.8rem;margin-bottom:0.8rem;object-fit:contain;max-height:300px;display:block;margin-left:auto;margin-right:auto;">
+  <div class="popup-body">温泉も、食事も、お酒も、すべて宿の中で完結。仕事のことも、日常のことも、全部忘れて。ただ、ゆっくりするだけでいい。</div>
+</div>
+
+</body>
+</html>
